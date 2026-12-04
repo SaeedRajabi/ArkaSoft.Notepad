@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 using ArkaSoft.Notepad.UI.Helpers;
@@ -46,6 +47,9 @@ public sealed class DocumentTab : INotifyPropertyChanged
 
     /// <summary>Canvas that hosts line numbers for RTL paragraphs.</summary>
     public Canvas RightGutter { get; internal set; } = new();
+
+    /// <summary>Visible vertical scrollbar hosted at the outer edge of the editor.</summary>
+    public ScrollBar VerticalScrollBar { get; internal set; } = new();
 
     /// <summary>Prevents many layout/scroll notifications from queuing duplicate renders.</summary>
     public bool GutterUpdateQueued { get; set; }

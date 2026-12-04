@@ -11,6 +11,7 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -228,6 +229,7 @@ public partial class MainWindow : Window
         host.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         host.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         host.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        host.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         Canvas CreateGutter()
         {
@@ -246,19 +248,62 @@ public partial class MainWindow : Window
 
         tab.Gutter = CreateGutter();
         tab.RightGutter = CreateGutter();
+        tab.VerticalScrollBar = new ScrollBar
+        {
+            Orientation = Orientation.Vertical,
+            Minimum = 0,
+            Maximum = 0,
+            ViewportSize = 1,
+            SmallChange = 18,
+            LargeChange = 80,
+            Width = 16,
+            Visibility = Visibility.Collapsed,
+            Focusable = true
+        };
         Grid.SetColumn(tab.Gutter, 0);
         Grid.SetColumn(tab.Editor, 1);
         Grid.SetColumn(tab.RightGutter, 2);
+        Grid.SetColumn(tab.VerticalScrollBar, 3);
         host.Children.Add(tab.Gutter);
         host.Children.Add(tab.Editor);
         host.Children.Add(tab.RightGutter);
+        host.Children.Add(tab.VerticalScrollBar);
+
+        tab.VerticalScrollBar.ValueChanged += (_, e) =>
+        {
+            if (GetViewer(tab.Editor) is { } viewer && Math.Abs(viewer.VerticalOffset - e.NewValue) > 0.5)
+                viewer.ScrollToVerticalOffset(e.NewValue);
+        };
 
         // Do not render on LayoutUpdated: it fires repeatedly while typing and
         // used to recreate one visual for every visible line on every frame.
-        tab.Editor.Loaded += (_, _) => ScheduleGutterUpdate(tab);
+        tab.Editor.Loaded += (_, _) =>
+        {
+            RefreshVerticalScrollBar(tab);
+            ScheduleGutterUpdate(tab);
+        };
         tab.Editor.AddHandler(ScrollViewer.ScrollChangedEvent,
-            new ScrollChangedEventHandler((_, _) => ScheduleGutterUpdate(tab)));
+            new ScrollChangedEventHandler((_, _) =>
+            {
+                RefreshVerticalScrollBar(tab);
+                ScheduleGutterUpdate(tab);
+            }));
         return host;
+    }
+
+    private void RefreshVerticalScrollBar(DocumentTab tab)
+    {
+        if (GetViewer(tab.Editor) is not { } viewer)
+            return;
+
+        var scrollBar = tab.VerticalScrollBar;
+        scrollBar.Maximum = viewer.ScrollableHeight;
+        scrollBar.ViewportSize = Math.Max(1, viewer.ViewportHeight);
+        scrollBar.Value = viewer.VerticalOffset;
+        scrollBar.Visibility = viewer.ScrollableHeight > 0.5
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        scrollBar.IsEnabled = viewer.ScrollableHeight > 0.5;
     }
 
     private void ScheduleGutterUpdate(DocumentTab tab)

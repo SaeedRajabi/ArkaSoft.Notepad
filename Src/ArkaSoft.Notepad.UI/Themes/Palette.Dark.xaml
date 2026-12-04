@@ -39,6 +39,7 @@
     <SolidColorBrush x:Key="C.CloseHoverFg" Color="#FFFFFF"/>
 
     <!-- ScrollBar -->
+    <SolidColorBrush x:Key="C.ScrollTrack" Color="#292929"/>
     <SolidColorBrush x:Key="C.ScrollThumb" Color="#4E4E4E"/>
     <SolidColorBrush x:Key="C.ScrollThumbHover" Color="#616161"/>
 
