@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Media;
 
@@ -6,9 +5,11 @@ namespace ArkaSoft.Notepad.UI.Services;
 
 public static class TypographyService
 {
-    // Anonymous composite fonts do not carry a XAML base URI. Ship the font next
-    // to the app too, so their maps resolve an absolute file URI in build/publish.
-    public static string VazirSource => new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts") + Path.DirectorySeparatorChar).AbsoluteUri + "#Vazir";
+    // Embedded resource (Resource build action) resolved through an ABSOLUTE
+    // pack URI — anonymous composite fonts have no XAML base URI, so a
+    // relative source would not resolve. This keeps the font INSIDE the exe
+    // (single-file publish ships no loose font files).
+    public static string VazirSource => "pack://application:,,,/Assets/Fonts/Vazir.ttf#Vazir";
     public const string PersianRange = "0600-06FF,0750-077F,0870-089F,08A0-08FF,FB50-FDFF,FE70-FEFF";
     private const string PersianDigitsRange = "0660-0669,06F0-06F9";
     private const string LatinDigitsRange = "0030-0039";

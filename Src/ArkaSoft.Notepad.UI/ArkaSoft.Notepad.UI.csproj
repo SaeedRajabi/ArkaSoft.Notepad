@@ -35,6 +35,9 @@ replace, text tools, printing, and automatic session restore.</Description>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <EmbedUntrackedSources>false</EmbedUntrackedSources>
+    <!-- single-file purity: no package xml/pdb files copied next to the exe -->
+    <CopyDocumentationFilesFromPackages>false</CopyDocumentationFilesFromPackages>
+    <CopyDebugSymbolFilesFromPackages>false</CopyDebugSymbolFilesFromPackages>
   </PropertyGroup>
 
   <ItemGroup>
@@ -91,7 +94,6 @@ replace, text tools, printing, and automatic session restore.</Description>
   <ItemGroup>
     <Resource Include="Assets\Icons\appLogo.png" />
     <Resource Include="Assets\Fonts\Vazir.ttf" />
-    <Content Include="Assets\Fonts\Vazir.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

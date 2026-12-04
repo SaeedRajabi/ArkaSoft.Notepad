@@ -12,15 +12,31 @@ $project = Join-Path $repo "Src\ArkaSoft.Notepad.UI\ArkaSoft.Notepad.UI.csproj"
 $outDir = Join-Path $repo "publish"
 
 Write-Host "==> Publishing (Release, win-x64, single-file, self-contained)..." -ForegroundColor Cyan
+# start from a clean output dir so ONLY the final exe remains
+if (Test-Path $outDir) { Remove-Item "$outDir\*" -Recurse -Force }
+
 dotnet publish $project `
     -c Release -r win-x64 `
     --self-contained true `
     -p:PublishSingleFile=true `
+    -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:EnableCompressionInSingleFile=true `
     -p:DebugType=none `
     -p:DebugSymbols=false `
     -o $outDir
 if ($LASTEXITCODE -ne 0) { throw "publish failed" }
+
+# drop IntelliSense doc files that NuGet copies next to the exe (no runtime value)
+Get-ChildItem $outDir -Filter "*.xml" | Remove-Item -Force
+
+# the app must ship as ONE file: everything else (WPF native dlls, WebView2
+# loader, fonts) is bundled and extracted to a temp folder at runtime
+$leftovers = Get-ChildItem $outDir | Where-Object { $_.Name -ne "ArkaSoft.Notepad.exe" }
+if ($leftovers.Count -gt 0) {
+    Write-Host "!! unexpected files next to the exe:" -ForegroundColor Yellow
+    $leftovers | ForEach-Object { Write-Host "   $($_.Name)" -ForegroundColor Yellow }
+    throw "publish output is not a single exe"
+}
 
 # The obfuscation itself runs inside the build (ObfuscateRelease target).
 # Verify on the pre-bundle assembly that the protection is really applied.
